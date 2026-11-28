@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <meta
+      name="description"
+      content="A winter smog assistant for families, schools and communities: live air readings, a daily routine, indoor air tips and greener swaps."
+    />
+    <title>Smog Shield: your family’s winter air plan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="skip">Skip to main content</a>
+    <div class="shell">
+      <aside class="side">
+        <div class="brand">
+          <svg class="logo" viewBox="0 0 48 56" aria-hidden="true">
+            <defs>
+              <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#4f7cff" />
+                <stop offset="1" stop-color="#2a3fc9" />
+              </linearGradient>
+            </defs>
+            <path d="M24 2 44 10v18c0 14-10 22-20 26C14 50 4 42 4 28V10Z" fill="url(#shieldGrad)" />
+            <path d="M24 42c-9-6-9-19 2-26 6 7 6 19-2 26Z" fill="#58e39a" />
+            <path d="M24 40V24" stroke="#0a0f2c" stroke-width="1.6" stroke-linecap="round" fill="none" />
+          </svg>
+          <div class="brand-name">Smog Shield</div>
+          <p class="tagline" data-i18n="tagline">Breathe Better, Live Healthier</p>
+        </div>
+        <nav class="nav" aria-label="Sections" data-i18n-aria="navLabel">
+          <ul>
+            <li>
+              <a href="#dashboard" aria-current="page"><span aria-hidden="true">🏠</span><span data-i18n="navDash">Dashboard</span></a>
+            </li>
+            <li>
+              <a href="#planner"><span aria-hidden="true">📋</span><span data-i18n="navPlan">My plan</span></a>
+            </li>
+            <li>
+              <a href="#learn"><span aria-hidden="true">💙</span><span data-i18n="navHealth">Health guide</span></a>
+            </li>
+            <li>
+              <a href="#about"><span aria-hidden="true">ℹ️</span><span data-i18n="navAbout">About</span></a>
+            </li>
+          </ul>
+        </nav>
+        <p class="side-city" id="side-city-wrap" hidden><span aria-hidden="true">📍</span> <span id="side-city"></span></p>
+      </aside>
+
+      <div class="content">
+        <header class="topbar">
+          <div class="greet">
+            <h1 id="greet">Good morning!</h1>
+            <p id="greet-sub" class="muted">Enter your city to see today’s air quality.</p>
+          </div>
+          <div class="pills">
+            <div class="pill city" role="search">
+              <span aria-hidden="true">📍</span>
+              <label for="city" class="sr-only" data-i18n="city">City or neighbourhood</label>
+              <input id="city" list="cities" maxlength="80" autocomplete="off" placeholder="Search your city" data-i18n-ph="cityPh" />
+              <button type="button" id="check" class="mini" data-i18n="check">Check air</button>
+            </div>
+            <span class="pill live" id="live" hidden><i class="dot" aria-hidden="true"></i><span data-i18n="live">Live</span></span>
+            <button type="button" id="lang" class="pill lang" lang="hi">हिन्दी</button>
+          </div>
+          <datalist id="cities">
+            <option value="Delhi"></option>
+            <option value="Jaipur"></option>
+            <option value="Lucknow"></option>
+            <option value="Kolkata"></option>
+            <option value="Mumbai"></option>
+            <option value="Patna"></option>
+            <option value="Ahmedabad"></option>
+            <option value="Chandigarh"></option>
+            <option value="Bengaluru"></option>
+            <option value="Lahore"></option>
+            <option value="Dhaka"></option>
+            <option value="Kathmandu"></option>
+          </datalist>
+        </header>
+
+        <main id="main">
+          <noscript><p class="err" data-i18n="noscript">Smog Shield needs JavaScript to build your plan.</p></noscript>
+          <p id="status" class="sr-only" role="status"></p>
+          <p id="error" class="err" role="alert" hidden></p>
+
+          <section id="dashboard">
+            <div id="air-empty" class="card empty-card"><p data-i18n="emptyAir">Enter your city above to see live air quality.</p></div>
+            <div id="air" class="dash" hidden>
+              <section class="card aqi">
+                <h2 data-i18n="aqiTitle">Air Quality Index</h2>
+                <div id="aqi-body"></div>
+              </section>
+              <section class="card poll">
+                <h2 data-i18n="pollH">Pollutant levels</h2>
+                <div id="poll-body" class="poll-grid"></div>
+                <p class="fine" data-i18n="pollNote">Compared with WHO 24-hour guidelines, so indicative only.</p>
+              </section>
+              <section class="card health">
+                <h2 data-i18n="healthH">Health guide</h2>
+                <div id="health-body"></div>
+              </section>
+              <section class="card time">
+                <h2 data-i18n="timeH">Best &amp; worst time</h2>
+                <div id="time-body"></div>
+              </section>
+              <section class="card house">
+                <h2 data-i18n="houseH">Household recommendations</h2>
+                <div id="house-body"></div>
+              </section>
+              <section class="card chartcard" id="card-chart">
+                <h2 data-i18n="chartH">Next 24 hours: when to go out</h2>
+                <div id="chart-body"></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="banner">
+            <span class="leaf" aria-hidden="true">🌿</span>
+            <div class="banner-text">
+              <h2 data-i18n="bannerH">Together for cleaner air</h2>
+              <p data-i18n="bannerSub">Reduce pollution · Choose public transport · Plant more trees</p>
+            </div>
+            <a class="btn" id="cta-community" href="#planner" data-i18n="bannerBtn">Plan for a community</a>
+          </section>
+
+          <section id="planner" class="planner">
+            <h2 class="section-h" data-i18n="plannerH">Build your personal plan</h2>
+            <p class="muted" data-i18n="plannerSub">Answer a few questions to get a routine and swaps that fit your household.</p>
+            <div class="planner-grid">
+              <form id="form" class="card" autocomplete="off">
+                <label for="aqiBand" data-i18n="band">If live data isn’t found, today’s AQI is about</label>
+                <select id="aqiBand">
+                  <option value="Not sure" data-i18n="b0">Not sure</option>
+                  <option value="Moderate (101–200)" data-i18n="b1">Moderate (101–200)</option>
+                  <option value="Poor (201–300)" data-i18n="b2">Poor (201–300)</option>
+                  <option value="Very poor (301–400)" data-i18n="b3" selected>Very poor (301–400)</option>
+                  <option value="Severe (400+)" data-i18n="b4">Severe (400+)</option>
+                </select>
+
+                <fieldset>
+                  <legend data-i18n="mode">Who is this plan for?</legend>
+                  <label class="radio"
+                    ><input type="radio" name="mode" value="household" checked /><span data-i18n="modeH">My household</span></label
+                  >
+                  <label class="radio"
+                    ><input type="radio" name="mode" value="community" /><span data-i18n="modeC"
+                      >A school, society or workplace</span
+                    ></label
+                  >
+                </fieldset>
+
+                <fieldset>
+                  <legend data-i18n="who">Who’s in your household?</legend>
+                  <div class="chips" id="who">
+                    <button type="button" class="chip" aria-pressed="false" data-v="Young children" data-i18n="kids">Young children</button>
+                    <button type="button" class="chip" aria-pressed="false" data-v="Older adults" data-i18n="elders">Older adults</button>
+                    <button type="button" class="chip" aria-pressed="false" data-v="Pregnancy" data-i18n="preg">Pregnancy</button>
+                    <button type="button" class="chip" aria-pressed="false" data-v="Asthma / heart / lung condition" data-i18n="resp">
+                      Asthma / heart / lung condition
+                    </button>
+                    <button type="button" class="chip" aria-pressed="false" data-v="Pets" data-i18n="pets">Pets</button>
+                  </div>
+                </fieldset>
+
+                <label for="commute" data-i18n="commute">Main commute</label>
+                <select id="commute">
+                  <option value="Car" data-i18n="car">Car</option>
+                  <option value="Two-wheeler" data-i18n="two">Two-wheeler</option>
+                  <option value="Bus / metro / train" data-i18n="transit">Bus / metro / train</option>
+                  <option value="Walk / cycle" data-i18n="walk">Walk / cycle</option>
+                  <option value="Work or study from home" data-i18n="wfh">Work or study from home</option>
+                </select>
+                <label for="home" data-i18n="home">Home</label>
+                <select id="home">
+                  <option value="Apartment" data-i18n="apt">Apartment</option>
+                  <option value="Independent house" data-i18n="house">Independent house</option>
+                  <option value="Rented single room" data-i18n="room">Rented single room</option>
+                </select>
+                <label for="cooking" data-i18n="cooking">Cooking and heating</label>
+                <select id="cooking">
+                  <option value="LPG cooking, no heating" data-i18n="lpg">LPG cooking, no heating</option>
+                  <option value="Induction / electric cooking" data-i18n="induction">Induction / electric cooking</option>
+                  <option value="Wood / biomass / chulha" data-i18n="wood">Wood / biomass / chulha</option>
+                  <option value="LPG + electric room heater" data-i18n="lpgheat">LPG + electric room heater</option>
+                  <option value="Wood or coal for heating" data-i18n="woodheat">Wood or coal for heating</option>
+                </select>
+                <label for="budget" data-i18n="budget">Budget for changes</label>
+                <select id="budget">
+                  <option value="Very low (free fixes only)" data-i18n="vlow">Very low (free fixes only)</option>
+                  <option value="Moderate" data-i18n="mod" selected>Moderate</option>
+                  <option value="Flexible" data-i18n="flex">Flexible</option>
+                </select>
+                <label for="notes" data-i18n="notes">Anything else? (optional)</label>
+                <textarea
+                  id="notes"
+                  maxlength="400"
+                  aria-describedby="privacy"
+                  data-i18n-ph="notesph"
+                  placeholder="School run at 8am, no balcony, neighbours burn leaves in the lane…"
+                ></textarea>
+                <p class="privacy" id="privacy" data-i18n="privacy">
+                  To build your plan, your city, the options you pick (including health-related groups) and your notes are sent to an AI
+                  service. Please don’t type names or contact details.
+                </p>
+                <button type="submit" id="go" class="primary" data-i18n="go">Build my plan</button>
+              </form>
+
+              <section class="card" id="out" aria-labelledby="plan-h">
+                <div id="plan">
+                  <h2 id="plan-h" tabindex="-1" data-i18n="planH">Your plan</h2>
+                  <p class="empty" data-i18n="emptyPlan">Your plan will appear here. Start by checking the air in your city.</p>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section id="about" class="about">
+            <h2 class="section-h" data-i18n="aboutH">About Smog Shield</h2>
+            <p class="muted" data-i18n="aboutP">
+              Smog Shield combines live air data with AI to turn numbers into simple daily choices. It gives general guidance, not medical
+              advice.
+            </p>
+            <details class="learn" id="learn">
+              <summary data-i18n="learnH">Why does winter smog happen?</summary>
+              <ul>
+                <li data-i18n="learn1">
+                  Cold, still air near the ground acts like a lid (a temperature inversion), so pollution from vehicles, cooking fires,
+                  burning waste and industry stays where people breathe it.
+                </li>
+                <li data-i18n="learn2">
+                  The smallest particles (PM2.5) are the main health concern because they travel deep into the lungs and can enter the
+                  bloodstream.
+                </li>
+                <li data-i18n="learn3">
+                  Most of what causes smog is local and repeated every day, which is why small shared changes add up.
+                </li>
+              </ul>
+            </details>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
