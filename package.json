@@ -1,6 +1,6 @@
 {
   "name": "smog-shield",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "GenAI assistant for families and communities facing winter smog",
   "type": "module",
   "main": "server.js",

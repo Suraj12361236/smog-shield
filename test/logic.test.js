@@ -129,3 +129,10 @@ test("tipSet and greetingKey choose the right copy", () => {
   assert.equal(tipSet(null), null);
   assert.deepEqual([0, 11, 12, 16, 17, 23].map(greetingKey), ["greetM", "greetM", "greetA", "greetA", "greetE", "greetE"]);
 });
+
+import { windowText } from "../public/js/logic.js";
+
+test("windowText shows a 24-hour range or a dash", () => {
+  assert.equal(windowText({ start: "14:00", end: "16:00" }), "14:00–16:00");
+  assert.equal(windowText(null), "–");
+});

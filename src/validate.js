@@ -11,7 +11,13 @@ export const clean = (s, max) =>
     .trim()
     .slice(0, max);
 
+/**
+ * Turns untrusted request data into a safe profile. Unknown values are dropped and text is capped.
+ * @param {unknown} body
+ * @returns {import("./types.js").Profile}
+ */
 export function readProfile(body) {
+  /** @type {Record<string, any>} */
   const b = body && typeof body === "object" ? body : {};
   return {
     city: clean(b.city, 80),

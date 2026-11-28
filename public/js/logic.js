@@ -103,3 +103,6 @@ export function tipSet(aqi) {
 }
 
 export const greetingKey = (hour) => (hour < 12 ? "greetM" : hour < 17 ? "greetA" : "greetE");
+
+/** "14:00–16:00" for a window, or a dash when there is none. Always 24-hour, so it is unambiguous for screen readers. */
+export const windowText = (w) => (w ? `${w.start}–${w.end}` : "–");

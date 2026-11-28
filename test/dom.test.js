@@ -60,7 +60,7 @@ const plan = {
   ],
 };
 
-let routes = {};
+const routes = {};
 globalThis.fetch = async (url) => {
   const r = routes[new URL(url, "http://localhost").pathname];
   if (!r) return new Response("{}", { status: 404 });

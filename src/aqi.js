@@ -1,14 +1,16 @@
-// Live air quality from Open-Meteo (free, no API key): geocoding + current values + hourly series.
+// Live air quality from Open-Meteo (free, no API key): geocoding, current values and hourly series.
 import { TtlCache } from "./cache.js";
+import { config } from "./config.js";
 
-const GEO = "https://geocoding-api.open-meteo.com/v1/search";
-const AQ = "https://air-quality-api.open-meteo.com/v1/air-quality";
-const WHO_PM25_24H = 15; // µg/m³, WHO 2021 guideline
+const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
+const AIR_URL = "https://air-quality-api.open-meteo.com/v1/air-quality";
+const POLLUTANT_VARS = "pm2_5,pm10,nitrogen_dioxide,carbon_monoxide";
 
-const geoCache = new TtlCache({ ttlMs: 24 * 3600e3, max: 1000 });
-const airCache = new TtlCache({ ttlMs: 10 * 60e3, max: 1000 });
+const geoCache = new TtlCache({ ttlMs: config.geocodeTtlMs, max: config.geocodeCacheMax });
+const airCache = new TtlCache({ ttlMs: config.airTtlMs, max: config.airCacheMax });
 export const clearAirCaches = () => (geoCache.clear(), airCache.clear());
 
+/** US AQI health category for an index value. */
 export function category(aqi) {
   if (aqi == null) return "Unknown";
   if (aqi <= 50) return "Good";
@@ -20,26 +22,35 @@ export function category(aqi) {
 }
 
 async function getJson(url) {
-  const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  const r = await fetch(url, { signal: AbortSignal.timeout(config.upstreamTimeoutMs) });
   if (!r.ok) throw new Error(`Upstream ${r.status}`);
   return r.json();
 }
 
-// Cleanest and dirtiest two-hour windows between 06:00 and 20:00 over roughly the next day.
+const hourOf = (isoTime) => Number(isoTime.slice(11, 13));
+const round1 = (v) => (v == null ? null : Math.round(v * 10) / 10);
+
+/**
+ * Cleanest and dirtiest short windows for going out: daytime hours only, over roughly the next day.
+ * @param {string[]} times  ISO local times, one per hour
+ * @param {(number | null)[]} pm  PM2.5 for each hour
+ * @returns {{ best?: import("./types.js").AirWindow, worst?: import("./types.js").AirWindow }}
+ */
 export function findWindows(times, pm) {
-  const out = [];
-  for (let i = 0; i < times.length - 1 && out.length < 26; i++) {
-    const h = Number(times[i].slice(11, 13));
-    if (h < 6 || h > 18 || pm[i] == null || pm[i + 1] == null) continue;
-    out.push({
-      start: times[i].slice(11, 16),
-      end: `${String(h + 2).padStart(2, "0")}:00`,
+  const { windowFirstHour, windowLastStartHour, windowLengthHours, windowCandidates } = config;
+  const candidates = [];
+  for (let i = 0; i < times.length - 1 && candidates.length < windowCandidates; i++) {
+    const h = hourOf(times[i]);
+    if (h < windowFirstHour || h > windowLastStartHour || pm[i] == null || pm[i + 1] == null) continue;
+    candidates.push({
       day: times[i].slice(0, 10),
+      start: times[i].slice(11, 16),
+      end: `${String(h + windowLengthHours).padStart(2, "0")}:00`,
       avg: Math.round((pm[i] + pm[i + 1]) / 2),
     });
   }
-  if (!out.length) return {};
-  const sorted = [...out].sort((a, b) => a.avg - b.avg);
+  if (!candidates.length) return {};
+  const sorted = [...candidates].sort((a, b) => a.avg - b.avg);
   return { best: sorted[0], worst: sorted[sorted.length - 1] };
 }
 
@@ -47,56 +58,63 @@ async function geocode(city) {
   const key = city.toLowerCase();
   const hit = geoCache.get(key);
   if (hit) return hit;
-  const g = await getJson(`${GEO}?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
-  const p = g.results?.[0];
+  const found = await getJson(`${GEOCODING_URL}?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
+  const p = found.results?.[0];
   if (!p) return null;
   return geoCache.set(key, { name: p.name, admin1: p.admin1, country: p.country, latitude: p.latitude, longitude: p.longitude });
 }
 
-const round1 = (v) => (v == null ? null : Math.round(v * 10) / 10);
+/** Turns the raw Open-Meteo response into the Air shape the app uses. */
+function toAir(place, a) {
+  const current = a.current || {};
+  const nowKey = (current.time || "").slice(0, 13);
+  const from = Math.max(
+    a.hourly.time.findIndex((t) => t.slice(0, 13) >= nowKey),
+    0,
+  );
+  const times = a.hourly.time.slice(from);
+  const pm25 = a.hourly.pm2_5.slice(from);
+  const next = (name) => (a.hourly[name] || []).slice(from, from + config.hourlyLookahead).map(round1);
+  const { best, worst } = findWindows(times, pm25);
 
-// Returns null when the place or data can't be found; callers fall back to the AQI band the person picked.
+  return {
+    place: [place.name, place.admin1, place.country].filter(Boolean).join(", "),
+    usAqi: current.us_aqi ?? null,
+    category: category(current.us_aqi),
+    pm25: current.pm2_5 ?? null,
+    pm10: current.pm10 ?? null,
+    no2: current.nitrogen_dioxide ?? null,
+    co: current.carbon_monoxide ?? null, // µg/m³
+    pm25xWho: current.pm2_5 != null ? Math.round((current.pm2_5 / config.whoPm25Guideline24h) * 10) / 10 : null,
+    cleanestWindow: best || null,
+    dirtiestWindow: worst || null,
+    hourly: times.slice(0, config.hourlyLookahead).map((t, i) => ({
+      day: t.slice(0, 10),
+      t: t.slice(11, 16),
+      pm: pm25[i] == null ? null : Math.round(pm25[i]),
+    })),
+    series: { pm25: next("pm2_5"), pm10: next("pm10"), no2: next("nitrogen_dioxide"), co: next("carbon_monoxide") },
+    asOf: current.time || null,
+    source: "Open-Meteo air quality (US AQI scale)",
+  };
+}
+
+/**
+ * Live air data for a place, or null when the place or data can't be found (callers then use the AQI band the person picked).
+ * @param {string} city
+ * @returns {Promise<import("./types.js").Air | null>}
+ */
 export async function getAir(city) {
   try {
-    const p = await geocode(city);
-    if (!p) return null;
-    const key = `${p.latitude},${p.longitude}`;
-    const hit = airCache.get(key);
-    if (hit) return hit;
-    const vars = "pm2_5,pm10,nitrogen_dioxide,carbon_monoxide";
-    const a = await getJson(
-      `${AQ}?latitude=${p.latitude}&longitude=${p.longitude}&current=us_aqi,${vars}&hourly=${vars}&forecast_days=2&timezone=auto`,
+    const place = await geocode(city);
+    if (!place) return null;
+    const key = `${place.latitude},${place.longitude}`;
+    const cached = airCache.get(key);
+    if (cached) return cached;
+    const raw = await getJson(
+      `${AIR_URL}?latitude=${place.latitude}&longitude=${place.longitude}&current=us_aqi,${POLLUTANT_VARS}&hourly=${POLLUTANT_VARS}&forecast_days=2&timezone=auto`,
     );
-    const c = a.current || {};
-    const nowKey = (c.time || "").slice(0, 13);
-    const idx = Math.max(
-      a.hourly.time.findIndex((t) => t.slice(0, 13) >= nowKey),
-      0,
-    );
-    const times = a.hourly.time.slice(idx);
-    const pms = a.hourly.pm2_5.slice(idx);
-    const w = findWindows(times, pms);
-    const next24 = (k) => (a.hourly[k] || []).slice(idx, idx + 24).map(round1);
-    // Next 24 hours of PM2.5 for the "when to go out" chart.
-    const hourly = times
-      .slice(0, 24)
-      .map((t, i) => ({ day: t.slice(0, 10), t: t.slice(11, 16), pm: pms[i] == null ? null : Math.round(pms[i]) }));
-    return airCache.set(key, {
-      place: [p.name, p.admin1, p.country].filter(Boolean).join(", "),
-      usAqi: c.us_aqi ?? null,
-      category: category(c.us_aqi),
-      pm25: c.pm2_5 ?? null,
-      pm10: c.pm10 ?? null,
-      no2: c.nitrogen_dioxide ?? null,
-      co: c.carbon_monoxide ?? null, // µg/m³
-      pm25xWho: c.pm2_5 != null ? Math.round((c.pm2_5 / WHO_PM25_24H) * 10) / 10 : null,
-      cleanestWindow: w.best || null,
-      dirtiestWindow: w.worst || null,
-      hourly,
-      series: { pm25: next24("pm2_5"), pm10: next24("pm10"), no2: next24("nitrogen_dioxide"), co: next24("carbon_monoxide") },
-      asOf: c.time || null,
-      source: "Open-Meteo air quality (US AQI scale)",
-    });
+    return airCache.set(key, toAir(place, raw));
   } catch {
     return null;
   }

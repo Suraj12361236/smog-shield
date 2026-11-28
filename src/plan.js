@@ -1,6 +1,11 @@
 // Shape and size limits for plans, whether they come from the model or back from the browser.
 export const LEVELS = ["small", "moderate", "large"];
 
+/**
+ * Checks and size-limits a plan, whether it came from the model or back from the browser. Throws if unusable.
+ * @param {any} plan
+ * @returns {import("./types.js").Plan}
+ */
 export function normalisePlan(plan) {
   if (!plan || typeof plan !== "object" || !Array.isArray(plan.sections)) throw new Error("Bad plan shape");
   const sections = plan.sections
