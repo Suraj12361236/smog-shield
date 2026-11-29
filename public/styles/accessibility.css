@@ -1,0 +1,30 @@
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .bar {
+    fill: CanvasText;
+  }
+  .bar.best {
+    fill: Highlight;
+  }
+  .bar.worst {
+    fill: LinkText;
+  }
+  .key i,
+  .badge,
+  .tile {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+  .gauge .arc,
+  .spark {
+    forced-color-adjust: none;
+  }
+}

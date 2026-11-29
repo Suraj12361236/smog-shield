@@ -22,6 +22,7 @@ flowchart LR
 - **Instant guidance without the model.** The "What this means today" box is deterministic (standard AQI health bands), so it works even when the AI is slow or unavailable.
 - **Dashboard first.** Live readings fill the dashboard cards straight from the server's air data (AQI, PM2.5, PM10, NO₂, CO, 24-hour series), so the page is useful before anyone builds a plan. Pollutants are compared with WHO 24-hour guidelines and labelled in words as well as colour.
 - **Small modules with one job.** Routes, prompts, providers, fallback logic and fallback wording are separate files, and the frontend is split the same way (dashboard cards, plan, checklist, follow-up). Lint rules keep functions short.
+- **Failures are typed.** Expected situations (no AI key, daily budget spent) are `AiUnavailableError`, provider failures are `UpstreamError`, and the plan route logs them at different levels, so a real outage stands out from routine fallbacks.
 - **Text is data.** Everything a person reads lives in locale files, never in logic, so adding a language means adding files, not editing code.
 - **No build step.** The frontend is plain ES modules. Pure logic lives in `public/js/logic.js` so it can be tested in Node.
 - **Cost and abuse controls.** Per-IP rate limits, a daily AI-call cap, identical-request coalescing and a 10-minute plan cache.

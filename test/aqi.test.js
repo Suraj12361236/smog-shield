@@ -45,7 +45,6 @@ test("getAir parses current values and the WHO multiple", async () => {
   assert.equal(air.place, "Jaipur, Rajasthan, India");
   assert.equal(air.usAqi, 320);
   assert.equal(air.category, "Hazardous");
-  assert.equal(air.pm25xWho, 10);
   assert.equal(air.cleanestWindow.start, "14:00");
 });
 

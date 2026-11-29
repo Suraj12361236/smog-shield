@@ -1,0 +1,79 @@
+/* 24-hour chart */
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 150px;
+}
+.bar {
+  fill: var(--bar);
+}
+.bar.best {
+  fill: var(--good);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.bar.worst {
+  fill: var(--bad);
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-dasharray: 2 1;
+}
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--mut);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+}
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.key i {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--bar);
+  display: inline-block;
+}
+.key i.best {
+  background: var(--good);
+  border: 2px solid var(--ink);
+}
+.key i.worst {
+  background: var(--bad);
+  border: 2px dashed var(--ink);
+}
+.table-alt {
+  margin-top: 6px;
+  font-size: 0.875rem;
+}
+.table-alt summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--acc);
+  font-weight: 700;
+}
+.table-alt table {
+  border-collapse: collapse;
+  margin-top: 4px;
+  max-height: 260px;
+  display: block;
+  overflow: auto;
+}
+.table-alt th,
+.table-alt td {
+  padding: 4px 14px 4px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}

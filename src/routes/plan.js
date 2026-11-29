@@ -5,6 +5,8 @@ import { buildFallback } from "../fallback.js";
 import { llmReady, makePlan, provider } from "../llm.js";
 import { readProfile } from "../validate.js";
 import { TtlCache } from "../cache.js";
+import { AiUnavailableError } from "../errors.js";
+import { log } from "../logger.js";
 import { config } from "../config.js";
 
 const AQI_BUCKET = 25; // plans are reused while the AQI stays in the same band of this width
@@ -27,10 +29,10 @@ export function planRoutes({ limit, budget }) {
   async function aiPlan(key, profile, air) {
     const cached = cache.get(key);
     if (cached) return cached;
-    if (!llmReady()) throw new Error("No LLM key");
+    if (!llmReady()) throw new AiUnavailableError("no AI key configured");
     let pending = inflight.get(key);
     if (!pending) {
-      if (!budget.take()) throw new Error("Daily AI budget reached");
+      if (!budget.take()) throw new AiUnavailableError("daily AI budget reached");
       const context = air || { note: "Live data unavailable", userSelectedBand: profile.aqiBand };
       pending = makePlan(profile, context).finally(() => inflight.delete(key));
       inflight.set(key, pending);
@@ -45,7 +47,8 @@ export function planRoutes({ limit, budget }) {
     try {
       res.json({ air, plan: await aiPlan(planKey(profile, air), profile, air), profile, source: "ai" });
     } catch (e) {
-      console.error("Plan fallback:", e.message);
+      // Expected reasons are routine; anything else (a provider outage, bad output) deserves attention.
+      (e instanceof AiUnavailableError ? log.info : log.error)("plan", `serving fallback plan: ${e.message}`);
       res.json({ air, plan: buildFallback(profile, air), profile, source: "fallback" });
     }
   });

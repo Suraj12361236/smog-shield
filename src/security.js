@@ -1,6 +1,10 @@
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 
+/**
+ * Per-IP rate limiter allowing `limit` requests a minute.
+ * @param {number} limit
+ */
 export const limiter = (limit) =>
   rateLimit({
     windowMs: 60_000,
@@ -26,7 +30,7 @@ const csp = {
   },
 };
 
-// Security headers for every response, plus cache rules that keep personal plans out of shared caches.
+/** Security headers for every response, plus cache rules that keep personal plans out of shared caches. */
 export function securityMiddleware() {
   return [
     helmet({ contentSecurityPolicy: csp }),

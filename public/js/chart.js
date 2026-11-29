@@ -1,7 +1,7 @@
 import { $, el } from "./dom.js";
 import { svgEl } from "./svg.js";
 import { t } from "./i18n.js";
-import { markWindows, barHeights, windowText } from "./logic.js";
+import { markWindows, barHeights, windowText } from "./air-metrics.js";
 
 const BAR = { slot: 10, width: 8, height: 60, maxBar: 58 };
 const TICK_HOURS = [0, 6, 12, 18];

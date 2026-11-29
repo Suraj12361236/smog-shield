@@ -1,0 +1,51 @@
+/* Smog Shield: dark glass dashboard (light theme for people who prefer it) */
+:root {
+  box-sizing: border-box;
+  color-scheme: dark light;
+  --bg: #0a0f2c;
+  --bg2: #1a1650;
+  --card: rgba(26, 33, 82, 0.74);
+  --field: #101540;
+  --ink: #f2f4ff;
+  --mut: #b4bce0;
+  --line: rgba(160, 175, 255, 0.22);
+  --fline: #7482c8;
+  --acc: #8fa7ff;
+  --accb: #26327a;
+  --on: #0a0f2c;
+  --nav: #3a58ff;
+  --navtext: #ffffff;
+  --good: #58e39a;
+  --amber: #ffc24a;
+  --bad: #ff7a85;
+  --warn: #ff9f8f;
+  --bar: #8793cf;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --wallpaper: url("../bg.webp");
+  --head: "Nunito", "Noto Sans Devanagari", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Instrument Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --skyline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 80' preserveAspectRatio='xMidYMax slice'%3E%3Cpath fill='%238fa7ff' fill-opacity='.16' d='M0 80V58h34V40a11 11 0 0 1 22 0v18h26V30l9-14 9 14v28h34V36a17 17 0 0 1 34 0v22h34V22l8-15 8 15v36h46V38a13 13 0 0 1 26 0v20h36V28l9-13 9 13v30h54V42a11 11 0 0 1 22 0v16h30V34l8-12 8 12v24h40V46a15 15 0 0 1 30 0v12h28V80Z'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #eef1fc;
+    --bg2: #dfe5fb;
+    --card: rgba(255, 255, 255, 0.86);
+    --field: #ffffff;
+    --ink: #141a3a;
+    --mut: #454e7e;
+    --line: #ccd2ee;
+    --fline: #6f7ab3;
+    --acc: #2b45d4;
+    --accb: #e0e6ff;
+    --on: #ffffff;
+    --nav: #2b45d4;
+    --good: #16794a;
+    --amber: #8a5a00;
+    --bad: #b4232f;
+    --warn: #a2321f;
+    --bar: #6772a6;
+    --shadow: 0 10px 28px rgba(40, 55, 120, 0.14);
+    --wallpaper: none;
+  }
+}

@@ -1,0 +1,26 @@
+@media print {
+  .side,
+  .topbar,
+  .banner,
+  #dashboard,
+  #form,
+  .fu,
+  .actions,
+  .skip,
+  .about {
+    display: none;
+  }
+  .shell,
+  .planner-grid {
+    display: block;
+  }
+  .card {
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

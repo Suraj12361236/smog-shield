@@ -1,6 +1,6 @@
 import { svgEl } from "./svg.js";
 import { t, catLabel } from "./i18n.js";
-import { pinPercent } from "./logic.js";
+import { pinPercent } from "./air-metrics.js";
 
 const ARC = { cx: 120, cy: 120, radius: 100 };
 const GRADIENT_STOPS = [

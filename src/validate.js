@@ -1,10 +1,15 @@
 // Input cleaning: everything from the browser is untrusted.
 export const WHO = ["Young children", "Older adults", "Pregnancy", "Asthma / heart / lung condition", "Pets"];
-export const MODES = ["household", "community"];
-export const LANGS = ["en", "hi"];
+const MODES = ["household", "community"];
+const LANGS = ["en", "hi"];
 
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u001f\u007f]/g;
+/**
+ * Turns any value into trimmed text without control characters, cut to `max` characters.
+ * @param {unknown} s
+ * @param {number} max
+ */
 export const clean = (s, max) =>
   String(s ?? "")
     .replace(CONTROL, " ")

@@ -12,7 +12,6 @@
  * @property {number | null} pm10
  * @property {number | null} no2
  * @property {number | null} co                      micrograms per cubic metre
- * @property {number | null} pm25xWho
  * @property {AirWindow | null} cleanestWindow
  * @property {AirWindow | null} dirtiestWindow
  * @property {HourlyReading[]} hourly

@@ -1,6 +1,6 @@
 import { $ } from "./dom.js";
 import { t } from "./i18n.js";
-import { greetingKey } from "./logic.js";
+import { greetingKey } from "./format.js";
 
 /**
  * Greeting, sub-line, live badge and sidebar city all follow the current reading and language.

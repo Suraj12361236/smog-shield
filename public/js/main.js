@@ -5,9 +5,9 @@ import { renderAir } from "./air.js";
 import { renderPlan } from "./plan.js";
 import { renderHeader } from "./header.js";
 import { readProfile, selectedHousehold } from "./profile.js";
+import { getState, setAir, setPlanResult } from "./state.js";
 
-/** @type {import("./types.js").AppContext} */
-const ctx = { plan: null, profile: null, air: null, source: "ai" };
+const ctx = getState();
 const CITY_KEY = "ss_city";
 
 function showError(message) {
@@ -41,12 +41,12 @@ async function checkAir() {
   button.disabled = true;
   try {
     const { air } = await api(`/api/aqi?city=${encodeURIComponent($("city").value.trim())}`);
-    ctx.air = air;
+    setAir(air);
     renderAir(air, selectedHousehold());
     rememberCity($("city").value.trim());
     $("status").textContent = `${air.place}: US AQI ${air.usAqi}`;
   } catch (e) {
-    ctx.air = null;
+    setAir(null);
     renderAir(null);
     showError(e.message);
   }
@@ -63,7 +63,7 @@ async function buildPlan(event) {
   $("status").textContent = t("reading");
   try {
     const data = await api("/api/plan", readProfile());
-    Object.assign(ctx, { plan: data.plan, profile: data.profile, air: data.air, source: data.source });
+    setPlanResult(data);
     renderAir(data.air, data.profile.household);
     refreshHeader();
     rememberCity(data.profile.city);

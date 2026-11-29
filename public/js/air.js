@@ -3,7 +3,9 @@ import { t, catLabel, getLang } from "./i18n.js";
 import { svgEl } from "./svg.js";
 import { gauge } from "./gauge.js";
 import { renderChartCard } from "./chart.js";
-import { guidanceKey, hasSensitive, pollutants, sparkPoints, fmtClock, fmtRange, tipSet } from "./logic.js";
+import { guidanceKey, hasSensitive, tipSet } from "./guidance.js";
+import { pollutants, sparkPoints } from "./air-metrics.js";
+import { fmtClock, fmtRange } from "./format.js";
 
 const TIPS_PER_SET = 3;
 const HOUSEHOLD = {

@@ -1,6 +1,7 @@
 // Live air quality from Open-Meteo (free, no API key): geocoding, current values and hourly series.
 import { TtlCache } from "./cache.js";
 import { config } from "./config.js";
+import { UpstreamError } from "./errors.js";
 
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const AIR_URL = "https://air-quality-api.open-meteo.com/v1/air-quality";
@@ -8,6 +9,7 @@ const POLLUTANT_VARS = "pm2_5,pm10,nitrogen_dioxide,carbon_monoxide";
 
 const geoCache = new TtlCache({ ttlMs: config.geocodeTtlMs, max: config.geocodeCacheMax });
 const airCache = new TtlCache({ ttlMs: config.airTtlMs, max: config.airCacheMax });
+/** Empties the geocoding and air caches. Exported for tests. */
 export const clearAirCaches = () => (geoCache.clear(), airCache.clear());
 
 /** US AQI health category for an index value. */
@@ -23,7 +25,7 @@ export function category(aqi) {
 
 async function getJson(url) {
   const r = await fetch(url, { signal: AbortSignal.timeout(config.upstreamTimeoutMs) });
-  if (!r.ok) throw new Error(`Upstream ${r.status}`);
+  if (!r.ok) throw new UpstreamError("Open-Meteo", r.status);
   return r.json();
 }
 
@@ -85,7 +87,6 @@ function toAir(place, a) {
     pm10: current.pm10 ?? null,
     no2: current.nitrogen_dioxide ?? null,
     co: current.carbon_monoxide ?? null, // µg/m³
-    pm25xWho: current.pm2_5 != null ? Math.round((current.pm2_5 / config.whoPm25Guideline24h) * 10) / 10 : null,
     cleanestWindow: best || null,
     dirtiestWindow: worst || null,
     hourly: times.slice(0, config.hourlyLookahead).map((t, i) => ({

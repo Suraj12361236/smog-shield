@@ -27,5 +27,4 @@ export const config = {
   windowLastStartHour: 18,
   windowLengthHours: 2,
   windowCandidates: 26, // look at roughly the next day of windows
-  whoPm25Guideline24h: 15, // µg/m³, WHO 2021
 };

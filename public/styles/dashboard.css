@@ -1,0 +1,267 @@
+/* AQI gauge */
+.gauge {
+  position: relative;
+  max-width: 340px;
+  margin: 0 auto;
+}
+.gauge svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gauge .arc {
+  fill: none;
+  stroke-width: 16;
+  stroke-linecap: round;
+}
+.gauge .marker {
+  fill: var(--ink);
+  stroke: var(--bg);
+  stroke-width: 4;
+}
+.gauge-center {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6%;
+  text-align: center;
+}
+.big {
+  font: 800 clamp(3.4rem, 8vw, 4.75rem) / 1 var(--head);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.gauge-ends {
+  display: flex;
+  justify-content: space-between;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 0 10px;
+  font-size: 0.75rem;
+  color: var(--mut);
+}
+.badge {
+  display: table;
+  margin: 12px auto 0;
+  padding: 8px 18px;
+  border-radius: 14px;
+  color: #14110b;
+  font-weight: 800;
+  text-align: center;
+  background: #f5b441;
+}
+.badge[data-g="g0"] {
+  background: #5fd08f;
+}
+.badge[data-g="g1"] {
+  background: #f0d65a;
+}
+.badge[data-g="g2"] {
+  background: #f5b441;
+}
+.badge[data-g="g3"] {
+  background: #ff8f78;
+}
+.badge[data-g="g4"] {
+  background: #d9a0ec;
+}
+.badge[data-g="g5"] {
+  background: #ff8aa3;
+}
+.updated {
+  text-align: center;
+  margin: 10px 0 0;
+  font-size: 0.875rem;
+  color: var(--mut);
+}
+.place {
+  text-align: center;
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  color: var(--mut);
+}
+
+/* Pollutants */
+.poll-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+.pollutant {
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--field) 70%, transparent);
+}
+.poll-name {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+.pollutant[data-s="ok"] .dot {
+  background: var(--good);
+}
+.pollutant[data-s="warn"] .dot {
+  background: var(--amber);
+}
+.pollutant[data-s="bad"] .dot {
+  background: var(--bad);
+}
+.poll-val {
+  margin: 6px 0 0;
+  color: var(--mut);
+  font-size: 0.875rem;
+}
+.poll-val b {
+  display: block;
+  color: var(--ink);
+  font: 800 2rem/1.1 var(--head);
+}
+.spark {
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin: 6px 0 4px;
+}
+.spark polyline {
+  fill: none;
+  stroke: var(--spark, var(--mut));
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.pollutant[data-s="ok"] {
+  --spark: var(--good);
+}
+.pollutant[data-s="warn"] {
+  --spark: var(--amber);
+}
+.pollutant[data-s="bad"] {
+  --spark: var(--bad);
+}
+.poll-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--mut);
+}
+
+/* Health, time and household cards */
+.tips {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.tips li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.tick {
+  color: var(--good);
+  font-weight: 800;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--accb);
+  border: 1px solid var(--acc);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.btn:hover {
+  background: var(--acc);
+  color: var(--on);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.tile {
+  padding: 12px;
+  border-radius: 18px;
+  border: 2px solid var(--good);
+  background: color-mix(in srgb, var(--good) 14%, transparent);
+}
+.tile.worst {
+  border: 2px dashed var(--bad);
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+}
+.tile-t {
+  margin: 0;
+  font-weight: 800;
+}
+.tile-s {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--mut);
+}
+.tile-v {
+  margin: 8px 0 0;
+  font: 800 1.2rem/1.25 var(--head);
+}
+.tile-v span {
+  display: block;
+  font-size: 1.6rem;
+}
+.guide p {
+  margin: 0 0 8px;
+  max-width: 62ch;
+}
+.people {
+  list-style: none;
+  margin: 10px 0 14px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.people li {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accb);
+  font-size: 0.875rem;
+}
+.hint {
+  color: var(--mut);
+  font-size: 0.9375rem;
+  margin: 8px 0 14px;
+}
+
+/* Banner */
+.banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 22px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background-color: color-mix(in srgb, var(--good) 22%, var(--bg));
+  background-image: var(--skyline);
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: min(520px, 55%) 70px;
+}
+.leaf {
+  font-size: 2.2rem;
+}
+.banner-text {
+  flex: 1 1 260px;
+}
+.banner h2 {
+  font: 800 1.35rem/1.2 var(--head);
+  margin: 0;
+}
+.banner p {
+  margin: 2px 0 0;
+}

@@ -5,6 +5,7 @@ import { clean } from "../validate.js";
 const NOT_FOUND = "Couldn’t find live air data for that place. Check the spelling or pick the AQI band yourself.";
 const BROWSER_CACHE = "public, max-age=300";
 
+/** GET /api/aqi: live air data for a city. */
 export function airRoutes() {
   const router = Router();
   router.get("/aqi", async (req, res) => {

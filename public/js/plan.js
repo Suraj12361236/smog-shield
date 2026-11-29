@@ -1,8 +1,9 @@
 import { $, el } from "./dom.js";
 import { t, getLang } from "./i18n.js";
-import { planToText } from "./logic.js";
+import { planToText } from "./plan-model.js";
 import { renderItem, updateTally } from "./checklist.js";
 import { renderFollowUp } from "./followup.js";
+import { sharePlan } from "./share.js";
 
 function renderSection(section, plan, tally) {
   const wrap = el("div", "sec");
@@ -28,8 +29,15 @@ function renderActions(ctx) {
     }
   });
 
+  const share = el("button", "ghost", t("share"));
+  share.type = "button";
+  share.addEventListener("click", async () => {
+    const outcome = await sharePlan(ctx);
+    if (outcome !== "cancelled") $("status").textContent = t(outcome === "shared" ? "shared" : "shareOpened");
+  });
+
   const actions = el("div", "actions");
-  actions.append(print, copy);
+  actions.append(print, copy, share);
   return actions;
 }
 

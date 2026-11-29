@@ -1,7 +1,27 @@
 {
   "name": "smog-shield",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "GenAI assistant for families and communities facing winter smog",
+  "keywords": [
+    "air-quality",
+    "smog",
+    "genai",
+    "gemini",
+    "express",
+    "accessibility",
+    "hindi",
+    "public-health"
+  ],
+  "license": "MIT",
+  "author": "Suraj Yadav",
+  "homepage": "https://github.com/Suraj12361236/smog-shield#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Suraj12361236/smog-shield.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Suraj12361236/smog-shield/issues"
+  },
   "type": "module",
   "main": "server.js",
   "scripts": {
@@ -14,7 +34,8 @@
     "format:check": "prettier --check .",
     "audit": "npm audit --audit-level=high",
     "smoke": "node scripts/smoke.js",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test"
   },
   "engines": {
     "node": ">=18"
@@ -33,6 +54,7 @@
     "@types/node": "^26.6.7",
     "axe-core": "^4.14.1",
     "eslint": "^9.12.0",
+    "eslint-plugin-jsdoc": "^65.6.0",
     "globals": "^15.11.0",
     "jsdom": "^31.0.1",
     "prettier": "^3.10.1",

@@ -1,6 +1,6 @@
 import { el } from "./dom.js";
 import { t } from "./i18n.js";
-import { itemKey, tallyCounts } from "./logic.js";
+import { itemKey, tallyCounts } from "./plan-model.js";
 
 const STORAGE_KEY = "ss_done";
 

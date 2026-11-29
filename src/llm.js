@@ -1,11 +1,14 @@
 // Provider-agnostic LLM calls: Gemini (default) or Anthropic, chosen with LLM_PROVIDER.
 import { config } from "./config.js";
+import { UpstreamError } from "./errors.js";
 import { normalisePlan } from "./plan.js";
 import { planPrompt, followupPrompt } from "./prompts.js";
 
 export { planPrompt };
 
+/** The configured AI provider: "gemini" (default) or "anthropic". */
 export const provider = () => (process.env.LLM_PROVIDER || "gemini").toLowerCase();
+/** True when the configured provider has an API key. */
 export const llmReady = () => (provider() === "anthropic" ? !!process.env.ANTHROPIC_API_KEY : !!process.env.GEMINI_API_KEY);
 
 const post = (url, headers, body) =>
@@ -22,7 +25,7 @@ async function callAnthropic(prompt) {
     { "x-api-key": process.env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
     { model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5", max_tokens: 2500, messages: [{ role: "user", content: prompt }] },
   );
-  if (!r.ok) throw new Error(`Anthropic ${r.status}`);
+  if (!r.ok) throw new UpstreamError("Anthropic", r.status);
   return (await r.json()).content.map((block) => block.text || "").join("");
 }
 
@@ -33,13 +36,17 @@ async function callGemini(prompt, json) {
     { "x-goog-api-key": process.env.GEMINI_API_KEY },
     { contents: [{ parts: [{ text: prompt }] }], generationConfig: json ? { responseMimeType: "application/json" } : {} },
   );
-  if (!r.ok) throw new Error(`Gemini ${r.status}`);
+  if (!r.ok) throw new UpstreamError("Gemini", r.status);
   const data = await r.json();
   return data.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("") || "";
 }
 
 const callLLM = (prompt, { json = false } = {}) => (provider() === "anthropic" ? callAnthropic(prompt) : callGemini(prompt, json));
 
+/**
+ * Parses JSON that a model may have wrapped in a markdown code fence.
+ * @param {string} text
+ */
 export const parseJson = (text) => JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, "").trim());
 
 /**

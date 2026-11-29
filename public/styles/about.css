@@ -1,0 +1,24 @@
+/* About */
+.about {
+  padding-bottom: 28px;
+}
+.learn {
+  margin-top: 12px;
+  padding-top: 8px;
+}
+.learn summary {
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.learn ul {
+  margin: 6px 0 0;
+  padding-left: 1.2rem;
+  color: var(--mut);
+  max-width: 70ch;
+}
+.learn li {
+  margin-bottom: 6px;
+}

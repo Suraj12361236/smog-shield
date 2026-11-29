@@ -1,8 +1,10 @@
-import { test, before, after, beforeEach } from "node:test";
+import { test, before, after, beforeEach, mock as nodeMock } from "node:test";
 import assert from "node:assert/strict";
 import { createApp } from "../src/app.js";
 import { clearAirCaches } from "../src/aqi.js";
 import { installFetch, standardRoutes, planFixture } from "./helpers.js";
+
+process.env.LOG_LEVEL = "silent"; // keep test output clean; logger tests turn it back on
 
 let server, base, mock;
 const post = (path, body) =>
@@ -165,4 +167,27 @@ test("cache and permission headers keep personal plans out of shared caches", as
   assert.match(plan.headers.get("permissions-policy"), /geolocation=\(\)/);
   const aqi = await fetch(`${base}/api/aqi?city=Jaipur`);
   assert.equal(aqi.headers.get("cache-control"), "public, max-age=300");
+});
+
+test("expected AI-unavailable fallbacks are logged as info; provider failures as errors", async () => {
+  process.env.LOG_LEVEL = "";
+  const info = nodeMock.method(console, "log", () => {});
+  const error = nodeMock.method(console, "error", () => {});
+  try {
+    delete process.env.GEMINI_API_KEY;
+    await post("/api/plan", { city: "Jaipur", notes: "log-expected" });
+    assert.equal(info.mock.callCount(), 1);
+    assert.match(String(info.mock.calls[0].arguments[0]), /INFO \[plan\] serving fallback plan: no AI key configured/);
+    assert.equal(error.mock.callCount(), 0);
+
+    process.env.GEMINI_API_KEY = "test";
+    mock = installFetch((u) => (u.includes("generativelanguage") ? { status: 500 } : standardRoutes()(u)));
+    await post("/api/plan", { city: "Jaipur", notes: "log-unexpected" });
+    assert.equal(error.mock.callCount(), 1);
+    assert.match(String(error.mock.calls[0].arguments[0]), /ERROR \[plan\] serving fallback plan: Gemini 500/);
+  } finally {
+    info.mock.restore();
+    error.mock.restore();
+    process.env.LOG_LEVEL = "silent";
+  }
 });

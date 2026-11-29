@@ -1,0 +1,53 @@
+/* Cards */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 20px;
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+}
+.card h2 {
+  font: 800 1.25rem/1.2 var(--head);
+  margin: 0 0 14px;
+}
+.empty-card {
+  text-align: center;
+  color: var(--mut);
+  padding: 34px 20px;
+}
+.empty-card p {
+  margin: 0;
+}
+.dash {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 18px;
+}
+.aqi {
+  grid-column: span 5;
+}
+.poll {
+  grid-column: span 7;
+}
+.health,
+.time,
+.house {
+  grid-column: span 4;
+}
+.chartcard {
+  grid-column: 1 / -1;
+}
+@media (max-width: 1180px) {
+  .aqi,
+  .poll {
+    grid-column: 1 / -1;
+  }
+  .health,
+  .time {
+    grid-column: span 6;
+  }
+  .house {
+    grid-column: 1 / -1;
+  }
+}

@@ -21,7 +21,6 @@ const air = {
   usAqi: 320,
   category: "Hazardous",
   pm25: 150,
-  pm25xWho: 10,
   cleanestWindow: { day: "2026-11-24", start: "14:00", end: "16:00" },
   dirtiestWindow: { day: "2026-11-24", start: "08:00", end: "10:00" },
   hourly: Array.from({ length: 24 }, (_, i) => ({
@@ -206,6 +205,44 @@ test("copying the plan announces success", async () => {
   byText("#plan button", "Copy the plan").click();
   await wait(() => $("status").textContent === "Copied to clipboard");
   assert.match(copied, /Wear an N95 outdoors/);
+});
+
+test("sharing uses the share sheet when the browser has one", async () => {
+  let shared = null;
+  Object.defineProperty(window.navigator, "share", {
+    value: async (data) => {
+      shared = data;
+    },
+    configurable: true,
+  });
+  byText("#plan button", "Share").click();
+  await wait(() => $("status").textContent === "Shared");
+  assert.match(shared.text, /Smog Shield, Jaipur, Rajasthan, India: US AQI 320 \(Hazardous\)/);
+  assert.match(shared.text, /1\. Wear an N95 outdoors/);
+  assert.doesNotMatch(shared.text, /https?:/);
+});
+
+test("sharing a cancelled share sheet says nothing, and without a share sheet it opens WhatsApp", async () => {
+  $("status").textContent = "";
+  Object.defineProperty(window.navigator, "share", {
+    value: async () => {
+      throw Object.assign(new Error("closed"), { name: "AbortError" });
+    },
+    configurable: true,
+  });
+  byText("#plan button", "Share").click();
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal($("status").textContent, "");
+
+  Object.defineProperty(window.navigator, "share", { value: undefined, configurable: true });
+  let opened = null;
+  window.open = (url, target, features) => {
+    opened = { url, target, features };
+  };
+  byText("#plan button", "Share").click();
+  await wait(() => $("status").textContent === "Opening WhatsApp");
+  assert.match(opened.url, /^https:\/\/wa\.me\/\?text=Smog%20Shield%2C%20Jaipur/);
+  assert.equal(opened.features, "noopener");
 });
 
 test("follow-up answers appear in a live region, and failures are shown as errors", async () => {

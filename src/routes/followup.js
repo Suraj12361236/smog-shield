@@ -3,6 +3,7 @@ import { getAir } from "../aqi.js";
 import { answer, llmReady } from "../llm.js";
 import { normalisePlan } from "../plan.js";
 import { clean, readProfile } from "../validate.js";
+import { log } from "../logger.js";
 
 /**
  * @param {{ limit: import("express").RequestHandler, budget: import("../budget.js").DailyBudget }} deps
@@ -27,7 +28,7 @@ export function followupRoutes({ limit, budget }) {
     try {
       res.json({ answer: await answer(question, { plan, profile, air }) });
     } catch (e) {
-      console.error("Followup failed:", e.message);
+      log.error("followup", e);
       res.status(502).json({ error: "The AI service didn’t respond. Try again in a moment." });
     }
   });

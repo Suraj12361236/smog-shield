@@ -1,5 +1,6 @@
-// Tiny in-memory cache with a TTL and a size cap (oldest entry evicted first).
+/** Tiny in-memory cache with a TTL and a size cap (oldest entry evicted first). */
 export class TtlCache {
+  /** @param {{ ttlMs: number, max?: number }} options */
   constructor({ ttlMs, max = 500 }) {
     this.ttlMs = ttlMs;
     this.max = max;
